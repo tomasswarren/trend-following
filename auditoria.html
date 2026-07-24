@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Auditoria — Fases 1-4</title>
+<style>
+:root { color-scheme: light dark; }
+body {
+  font-family: -apple-system, Segoe UI, Helvetica, Arial, sans-serif;
+  max-width: 860px;
+  margin: 3rem auto;
+  padding: 0 1.5rem 4rem;
+  line-height: 1.65;
+  color: #1a1a1a;
+}
+h1 { font-size: 1.7rem; margin-bottom: 0.25rem; }
+h2 { font-size: 1.3rem; margin-top: 2.2rem; border-bottom: 1px solid #e2e2e2; padding-bottom: 0.3rem; }
+h3 { font-size: 1.08rem; margin-top: 1.6rem; }
+p, li { font-size: 0.97rem; }
+.subtitle { color: #666; margin-top: 0; margin-bottom: 2rem; }
+a { color: #2563eb; }
+code { background: #f2f2f2; padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.88em; }
+pre code { display: block; padding: 0.8em; overflow-x: auto; }
+blockquote {
+  margin: 1rem 0; padding: 0.4rem 1rem; border-left: 3px solid #94a3b8;
+  background: rgba(148,163,184,0.08); color: #444;
+}
+table { border-collapse: collapse; width: 100%; margin: 1.2rem 0; font-size: 0.88rem; display: block; overflow-x: auto; }
+th, td { border: 1px solid #ddd; padding: 0.45em 0.7em; text-align: left; }
+th { background: #f4f4f4; }
+hr { border: none; border-top: 1px solid #e2e2e2; margin: 2.2rem 0; }
+.fase { display: block; border: 1px solid #ddd; border-radius: 10px; padding: 1rem 1.25rem; margin-bottom: 1rem; text-decoration: none; color: inherit; }
+.fase:hover { border-color: #888; }
+.fase.pendente { opacity: 0.5; pointer-events: none; }
+.fase h2 { margin: 0 0 0.25rem 0; font-size: 1.1rem; border: none; padding: 0; }
+.fase p { margin: 0; color: #666; }
+.status { float: right; font-size: 0.78rem; padding: 0.15rem 0.55rem; border-radius: 4px; }
+.status.pronto { background: #dff6dd; color: #1a5c1a; }
+.status.pendente-badge { background: #eee; color: #888; }
+.callout { border-radius: 8px; padding: 0.9rem 1.1rem; margin: 1.2rem 0; }
+.callout.pecou { background: #fef2f2; border: 1px solid #fecaca; }
+.callout.melhorar { background: #fffbeb; border: 1px solid #fde68a; }
+.callout.futuro { background: #eff6ff; border: 1px solid #bfdbfe; }
+@media (prefers-color-scheme: dark) {
+  body { color: #e5e5e5; }
+  h2 { border-color: #3a3a3a; }
+  blockquote { background: rgba(148,163,184,0.12); color: #ccc; border-color: #64748b; }
+  code { background: #2a2a2a; color: #eee; }
+  .subtitle { color: #999; }
+  th, td { border-color: #444; }
+  th { background: #262626; }
+  hr { border-color: #3a3a3a; }
+  .fase { border-color: #444; }
+  .fase p { color: #999; }
+  .status.pronto { background: #143d14; color: #8fd98f; }
+  .status.pendente-badge { background: #333; color: #999; }
+  .callout.pecou { background: #3a1a1a; border-color: #7f2b2b; }
+  .callout.melhorar { background: #3a3115; border-color: #8a6d1f; }
+  .callout.futuro { background: #142033; border-color: #2b4a7f; }
+}
+</style>
+
+<script>
+MathJax = { tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] } };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.js"></script>
+
+</head>
+<body>
+<style id="tsmom-nav-css">
+  body { padding-top: 44px !important; }
+  #tsmom-nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 99999;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 2px;
+    padding: 6px 10px; font-family: -apple-system, Segoe UI, Helvetica, Arial, sans-serif;
+    font-size: 0.82rem; background: #1f2937; box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+  }
+  #tsmom-nav a {
+    color: #d1d5db; text-decoration: none; padding: 4px 9px; border-radius: 5px;
+    white-space: nowrap;
+  }
+  #tsmom-nav a:hover { background: #374151; color: #fff; }
+  #tsmom-nav a.tsmom-atual { background: #2563eb; color: #fff; font-weight: 600; }
+</style>
+<nav id="tsmom-nav"><a href="index.html">Índice</a><a href="notebooks/fase1_fundacao.html">Fase 1 — Fundação</a><a href="notebooks/fase2_replicacao.html">Fase 2 — Replicação</a><a href="notebooks/fase3_eixo_principal.html">Fase 3 — Eixo Principal</a><a href="notebooks/fase4_eixo_complementar.html">Fase 4 — Eixo Complementar</a><a href="notebooks/fase5_painel_portfolio.html">Fase 5 — Painel</a><a href="auditoria.html" class="tsmom-atual">Auditoria</a><a href="log_divergencias.html">Log de Divergências</a><a href="guia_final.html">Guia Final</a></nav>
+
+
+
+
+
+
+<h1>Auditoria — Fases 1-4</h1>
+<p class="subtitle">Segunda passada de verificação: fórmulas reconferidas, gráficos inspecionados visualmente, estatísticas re-derivadas de forma independente.</p>
+<h1>Auditoria das Fases 1-4</h1>
+<p>Segunda passada de verificação, independente da construção original: reler cada notebook,
+reconferir cada fórmula citada contra o PDF de referência, extrair e olhar cada gráfico
+embutido (não confiar no código sem checar visualmente), re-derivar pelo menos uma
+estatística-chave por fase de forma independente, e checar que todo número citado em texto
+markdown bate com o que a célula de código correspondente realmente produz.</p>
+<p>Metodologia usada em detalhe: <code>plans/</code> (histórico de sessão) — resumida aqui é só o
+resultado. Três problemas reais foram encontrados e corrigidos nesta passada; um deles
+(Fase 4, já corrigido durante a própria construção) é citado para registro completo.</p>
+<hr />
+<h2>Fase 1 — Fundação</h2>
+<p><strong>Checado</strong>: fórmula de ACF ($\rho_k$) e citação do Hurst/DFA (Seção 2.4) conferem com
+<code>agenda_pesquisa.pdf</code>. As 27 imagens embutidas (13 gráficos de outlier, 13 perfis de ACF, 1
+cross-check yfinance vs. TurtleTrader) foram extraídas e inspecionadas visualmente — todas
+plausíveis, sem artefato de renderização. <code>compute_acf_profile</code> foi re-derivado
+independentemente contra <code>pandas.Series.autocorr(lag=1)</code> para <code>CL=F</code>: bate a 5 casas decimais.</p>
+<p><strong>Achado</strong>: $\rho_1=-0{,}205$ do <code>CL=F</code> é inteiramente dominado por um único evento —
+excluindo a janela de 10 dias em torno do preço negativo do WTI (2020-04-20), $\rho_1$ cai
+para $-0{,}017$ (essencialmente random walk, como os demais 12 instrumentos). Não é um erro
+de cálculo — é uma demonstração real de que um único evento extremo pode dominar uma
+estatística de autocorrelação de amostra completa mesmo com ~6.500 observações. <strong>Adicionada
+nota de auditoria ao notebook</strong> (<code>notebooks/fase1_fundacao.ipynb</code>, célula de interpretação
+do benchmark empírico) alertando que essa leitura isolada de $\rho_1$ não deve ser
+interpretada como &quot;reversão de curto prazo&quot; do petróleo.</p>
+<p><strong>Nota separada (fora do notebook, só desta conversa)</strong>: um resumo verbal que dei ao usuário
+ao final da Fase 1 afirmava que <code>6J=F</code> (Hurst=0,80) e <code>CL=F</code> ($\rho_1=+0{,}23$) eram &quot;os dois
+únicos instrumentos com sinal de momentum claro&quot;. Essa afirmação vinha de uma execução
+<em>anterior</em> à correção de outliers e ficou desatualizada — a tabela final do notebook (que já
+reflete as correções) mostra os 13 instrumentos como &quot;próximo de random walk&quot;. O notebook em
+si nunca teve essa afirmação por escrito (o texto do notebook é qualitativo e permanece
+correto); só a comunicação verbal precisa dessa correção, feita agora.</p>
+<p><strong>Veredito</strong>: confirmado, com uma nota de interpretação adicionada.</p>
+<hr />
+<h2>Fase 2 — Replicação Dirigida</h2>
+<p><strong>Checado</strong>: fórmula do peso canônico e do erro-padrão de Newey-West (Seção 3.2-3.3) conferem
+com a agenda. Todos os números em texto markdown batem com as saídas de código (Sharpe 0,363,
+SE 0,188, IC 95% [-0,006, 0,731], $\hat V_{NW}=0{,}888$, decomposição 0,267/0,366/0,363).</p>
+<p><strong>Bug real encontrado e corrigido</strong>: o gráfico &quot;Curva de patrimônio por variante&quot; (decomposição
+sinal puro / vol-scaling isolada / completa) estava com o eixo Y explodindo até $10^{-257}$ —
+completamente ilegível. Causa: os retornos não-escalados ($c=1$) de duas das três variantes
+têm dias com retorno diário abaixo de -100% (ex.: -1111% em 2020-04-20, herdado do peso
+$1/\sigma$ multiplicado pelo retorno extremo do WTI), o que torna o produto acumulado
+($\prod(1+r_t)$) matematicamente sem sentido — o patrimônio &quot;vira negativo&quot; e o gráfico oscila
+de forma absurda. A comparação de Sharpe reportada na tabela <strong>estava correta o tempo todo</strong>
+(Sharpe é invariante a reescalonamento, não depende de acumular o produto) — só a
+visualização estava quebrada. <strong>Corrigido</strong>: cada variante agora é calibrada ao mesmo vol-alvo
+de 10% a.a. (mesma função <code>calibrate_c</code> já usada no modelo canônico) antes de plotar a curva
+acumulada. Notebook reexecutado, gráfico confirmado correto após a correção, HTML reexportado.</p>
+<p><strong>Veredito</strong>: um bug de visualização corrigido (não afetava nenhum número reportado). Notebook
+e builder script (<code>scripts/build_fase2_notebook.py</code>) atualizados.</p>
+<hr />
+<h2>Fase 3 — Eixo Principal</h2>
+<p><strong>Checado</strong>: fórmula do DSR re-conferida contra o paper primário (Bailey &amp; López de Prado,
+2014) — já tinha sido corrigida durante a construção original ao notar que a paráfrase da
+agenda divergia do paper (ver <code>LOG_DIVERGENCIAS.md</code>). Fórmula do CSCV/PBO re-conferida contra
+o paper primário (Bailey, Borwein, López de Prado &amp; Zhu, 2015) — algoritmo implementado bate
+exatamente com a Seção 2.2 do paper (partição em S blocos, $\binom{16}{8}=12870$
+combinações, logit da posição relativa OOS). O gráfico de histograma de logits + degradação
+IS→OOS foi inspecionado visualmente e é consistente com o padrão esperado (a maioria dos
+logits positivos, PBO=0,058 batendo com a proporção visual de barras à esquerda de zero).</p>
+<p><strong>Mesmo bug da Fase 2, encontrado em mais dois lugares</strong>: o gráfico &quot;H1 — curva de patrimônio
+por forma de sinal&quot; (binário/tanh/cúbico) e o gráfico &quot;H2 — curva de patrimônio
+out-of-sample&quot; (walk-forward) tinham exatamente o mesmo problema de compounding de retorno
+não-escalado (eixo Y chegando a $10^{-198}$ e $10^{-174}$ respectivamente). Mesma causa, mesma
+correção: calibrar cada variante ao vol-alvo de 10% a.a. só para a visualização, sem alterar
+nenhuma comparação de Sharpe/DSR/PBO já reportada (valores re-executados e confirmados
+idênticos: DSR=0,9105, PBO=0,0578). Notebooks e <code>scripts/build_fase3_notebook.py</code>
+corrigidos, reexecutados e reexportados.</p>
+<p><strong>Limpeza adicional</strong>: uma variável morta (<code>ann</code>) no código da tabela H2, calculada com uma
+fórmula de erro-padrão que não fazia sentido (erro-padrão da média, não do Sharpe) e nunca
+usada em lugar nenhum, foi removida — não afetava nenhum resultado reportado, mas era código
+morto e confuso.</p>
+<p><strong>Veredito</strong>: dois bugs de visualização (mesma causa-raiz da Fase 2) corrigidos, mais uma
+limpeza de código morto. Nenhum número estatístico reportado mudou.</p>
+<hr />
+<h2>Fase 4 — Eixo Complementar</h2>
+<p><strong>Checado</strong>: fórmulas do HAR-RV, CrashRisk e hazard de Weibull re-conferidas contra a agenda.
+<code>fit_har_rv</code> re-derivado independentemente contra <code>statsmodels.OLS</code> para <code>ES=F</code>: coeficientes
+e $R^2$ idênticos a 6 casas decimais. O gráfico de 13 subpainéis (regime sobreposto ao preço)
+foi inspecionado visualmente — faixas vermelhas (crash) concentradas nos períodos de crise já
+conhecidos (2008, 2020, 2025-2026), sem artefato de renderização. O gráfico de curva de
+patrimônio H4 (base vs. condicionado) já usava <code>calibrate_c</code> desde a construção original —
+não sofria do bug das Fases 2-3, confirmado visualmente correto.</p>
+<p><strong>Achado já corrigido durante a própria construção</strong> (registrado aqui para o rastro
+completo): a primeira leitura dos resultados do semi-Markov afirmava que $\gamma$ do estado
+<code>crash</code> &quot;tende a superar 1&quot; antes de checar os 13 valores individualmente — na verdade é misto
+(7 de 12 instrumentos com $\gamma<1$). Essa correção já foi aplicada ao notebook antes de
+fechar a Fase 4 (ver <code>LOG_DIVERGENCIAS.md</code>, entrada &quot;Resultado da Fase 4&quot;).</p>
+<p><strong>Veredito</strong>: confirmado, sem novo problema encontrado nesta passada (o único erro desta fase
+já tinha sido pego e corrigido antes do fechamento original).</p>
+<hr />
+<h2>Resumo de correções aplicadas nesta auditoria</h2>
+<table>
+<thead>
+<tr>
+  <th>#</th>
+  <th>Fase</th>
+  <th>Tipo</th>
+  <th>O quê</th>
+  <th>Impacto em resultados reportados</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>1</td>
+  <td>1</td>
+  <td>Nota de interpretação</td>
+  <td>$\rho_1$ do CL=F dominado por 1 evento</td>
+  <td>Nenhum (nota adicionada, número já estava correto)</td>
+</tr>
+<tr>
+  <td>2</td>
+  <td>2</td>
+  <td>Bug de visualização</td>
+  <td>Curva de patrimônio da decomposição explodindo numericamente</td>
+  <td>Nenhum (Sharpe já estava correto; só o gráfico estava ilegível)</td>
+</tr>
+<tr>
+  <td>3</td>
+  <td>3</td>
+  <td>Bug de visualização (2 gráficos)</td>
+  <td>Mesma causa-raiz do #2, em H1 e H2</td>
+  <td>Nenhum (DSR/PBO/Sharpe confirmados idênticos após a correção)</td>
+</tr>
+<tr>
+  <td>4</td>
+  <td>3</td>
+  <td>Limpeza</td>
+  <td>Variável morta com fórmula de SE incorreta, nunca usada</td>
+  <td>Nenhum</td>
+</tr>
+<tr>
+  <td>5</td>
+  <td>4</td>
+  <td>(já corrigido antes)</td>
+  <td>Interpretação errada do $\gamma$ do estado crash</td>
+  <td>Já documentado em <code>LOG_DIVERGENCIAS.md</code></td>
+</tr>
+</tbody>
+</table>
+<p>Nenhuma correção desta auditoria mudou qualquer número de Sharpe, DSR, PBO, CVaR ou drawdown
+já reportado ao usuário — os bugs encontrados eram todos de visualização (compounding de
+retorno não-escalado) ou de comunicação verbal (achado desatualizado), não de estatística.</p>
+
+</body>
+</html>

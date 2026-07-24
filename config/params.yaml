@@ -1,0 +1,62 @@
+# Todo parâmetro numérico especificado pela agenda_pesquisa.pdf vai aqui — nunca hardcoded
+# em src/. Parâmetros que a agenda NÃO especifica numericamente ficam marcados como
+# "definir_no_checkpoint" e não devem ser preenchidos sem parar para confirmação do usuário
+# (Seção 4 das Instruções de Projeto).
+
+fase1_fundacao:
+  outliers:
+    criterio_triagem_desvios_padrao: 5   # agenda_pesquisa.pdf, Seção 2.3 — só triagem, nunca remoção automática
+    confirmacao_visual_obrigatoria: true  # cada candidato para para decisão do usuário
+  acf:
+    lag_maximo: 252                      # agenda_pesquisa.pdf, Seção 2.4 — k = 1..252
+  hurst:
+    metodo: "DFA"                        # Detrended Fluctuation Analysis, agenda Seção 2.4 (mais robusto que R/S clássico)
+
+fase2_replicacao_dirigida:
+  janela_vol_dias: 60                    # agenda_pesquisa.pdf, Seção 3.2 — desvio padrão dos retornos diários dos últimos 60 dias, anualizado
+  vol_alvo_anual: 0.10                   # agenda_pesquisa.pdf, Seção 3.2 — volatilidade-alvo de 10% ao ano
+  horizonte_sinal_binario_meses: 12      # agenda_pesquisa.pdf, Seção 3.2 — sign(r_{i,t-12,t-1})
+  rebalanceamento: "mensal"              # agenda_pesquisa.pdf, Seção 3.2
+  frequencia_retorno_estrategia: "diaria_peso_mensal"  # checkpoint confirmado 2026-07-24 — ver LOG_DIVERGENCIAS.md
+  calibracao_c: "constante_unica_in_sample"            # checkpoint confirmado 2026-07-24 — ver LOG_DIVERGENCIAS.md
+  newey_west_lags: 12                    # checkpoint confirmado 2026-07-24 — ligado ao horizonte de formação de 12 meses do sinal
+
+fase3_eixo_principal:
+  dsr:
+    limiar_evidencia_forte: 0.95         # agenda_pesquisa.pdf, Seção 4.1
+  cscv:
+    num_subamostras_S: 16                # agenda_pesquisa.pdf, Seção 4.3 — S=16, C(16,8)=12870 partições
+    pbo_limiar_evidencia_forte: 0.10     # agenda_pesquisa.pdf, Seção 4.3 — PBO < 0.10
+  h1_sinal_nao_linear:
+    horizonte_h_meses: 12                # checkpoint confirmado 2026-07-24 — fixo, igual ao modelo canônico, para isolar o efeito da forma do sinal (H1) do efeito de horizonte (H2)
+    sinal_cubico_regressao: "OLS expansivo (sem intercepto), reestimado mensalmente, pooled entre instrumentos"  # checkpoint confirmado 2026-07-24 — a,b não têm índice i na agenda, logo são globais/pooled
+    dsr:
+      numero_trials_N: 3                 # binário (Fase 2) + tanh + cúbico
+      nota: "N=3 é a contagem nominal de tentativas, não ajustada por correlação entre elas (Apêndice A.3 de Bailey & López de Prado 2014) — como os três sinais usam os mesmos dados subjacentes, o N efetivo independente provavelmente é menor, o que tornaria o limiar SR0 mais BAIXO e o DSR mais fácil de satisfazer. Usar N=3 sem ajuste é portanto a escolha conservadora (mais rigorosa), não a otimista."
+  h2_horizonte_endogeno:
+    metodo: "half-life = ln(2)/lambda via regressão exponencial rho_k = alpha*exp(-lambda*k)"  # agenda Seção 4.2
+    horizontes_fixos_comparacao_meses: [12]  # agenda especifica 12m fixo
+    horizontes_candidatos_otimizacao_meses: [1, 3, 6, 9, 12, 18, 24, 36]  # checkpoint confirmado 2026-07-24 — mesmo conjunto usado como exemplo em Backtesting_TrendFollowing_Melhores_Praticas.pdf, Seção 3
+    walk_forward:
+      janela_inicial_anos: 5              # checkpoint confirmado 2026-07-24
+      passo_anos: 1                       # checkpoint confirmado 2026-07-24 — segue o exemplo de Pardo citado no protocolo de boas práticas, Seção 6.1
+
+fase4_eixo_complementar:
+  escopo_regime: "por_instrumento"       # checkpoint confirmado 2026-07-24 — CrashRisk_t e P(tendencia_t) na agenda não têm índice i, mas Parkinson exige High/Low por instrumento; decisão: 1 modelo por instrumento (ver LOG_DIVERGENCIAS.md)
+  har_rv:
+    lags_dias: [1, 5, 22]                # agenda_pesquisa.pdf, Seção 5.1 — RV_{t-1}, RV_{t-5,t-1} (semanal), RV_{t-22,t-1} (mensal)
+    proxy_rv: "parkinson"                # checkpoint confirmado 2026-07-24 — RV_t = (1/(4 ln 2)) * ln(High_t/Low_t)^2, não há dado intradiário
+  crash_risk:
+    janela_vol_dias: 60                  # reaproveita a janela de vol já usada desde a Fase 2
+    janela_skew_dias: 60                 # checkpoint confirmado 2026-07-24
+    percentil_vol_alto: 0.90             # agenda Seção 5.1 — Vol_t > Vol_90%
+    percentil_skew_baixo: 0.10           # agenda Seção 5.1 — Skew_t < Skew_10%
+    metodo_percentil: "expansivo"        # checkpoint confirmado 2026-07-24 — percentil sobre todo o histórico até t-1, sem look-ahead
+  semi_markov:
+    estados: ["tendencia", "crash", "neutro"]  # checkpoint confirmado 2026-07-24 — construídos de forma observável (não latentes), ver LOG_DIVERGENCIAS.md
+    limiar_forca_tendencia: "mediana expansiva de |phi| até t-1"  # divide tendencia/neutro quando CrashRisk=0 — sem hiperparâmetro extra
+    forma_hazard: "Weibull: h(d) = lambda * gamma * d^(gamma-1)"  # agenda Seção 5.2
+    estimacao: "MLE direto (não EM) sobre sojourns completos, reestimado mensalmente (expansivo)"  # ver LOG_DIVERGENCIAS.md — estados observáveis eliminam a necessidade de E-step
+  condicionalidade:
+    forma_f: "linear: f = P(tendencia_t) * (1 - CrashRisk_t)"  # agenda Seção 5.3 — "forma mais simples"
+    interpretacao_p_tendencia: "se o estado atual é 'tendencia' com duração d, P(tendencia_t) = 1 - h_tendencia(d) (probabilidade de a tendência atual persistir); caso contrário, 0"  # ver LOG_DIVERGENCIAS.md

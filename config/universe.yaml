@@ -1,0 +1,82 @@
+# Universo confirmado com o usuário em 2026-07-24 (checkpoint da Seção 4 das Instruções de
+# Projeto). Ver LOG_DIVERGENCIAS.md para o raciocínio completo por trás da escolha de fonte.
+#
+# Fonte: yfinance, séries contínuas já construídas pela Yahoo (rollover próprio, não
+# documentado publicamente). Decisão explícita do usuário de usar yfinance como fonte única
+# (não apenas cross-check), abrindo mão de: (a) TurtleTrader.com/hpd, que teria profundidade
+# histórica maior por contrato individual mas está congelado em 2002 para todos os
+# instrumentos testados; (b) Stooq, bloqueado por desafio anti-bot (proof-of-work JS)
+# site-wide, o que impede download reprodutível via script.
+#
+# Lacuna documentada: não há futuros de índice de ações europeu (Euro Stoxx 50 / DAX) nem de
+# bonds soberanos europeus (Bund) ou japoneses no yfinance — só contratos listados em bolsas
+# americanas (CME/CBOT/NYMEX/COMEX/ICE-US) têm ticker "=F". O universo abaixo é US+Japão para
+# índices, só EUA para bonds soberanos.
+
+fonte_primaria: yfinance
+periodo_disponivel_tipico: "2000-08 a presente (varia por instrumento, ver coleta real)"
+
+instrumentos:
+  indices_acoes:
+    - ticker: "ES=F"
+      nome: "S&P 500 (mini)"
+      pais: "EUA"
+      moeda_cotacao: "USD"
+    - ticker: "NKD=F"
+      nome: "Nikkei 225 (CME, cotado em dólar)"
+      pais: "Japão"
+      moeda_cotacao: "USD"
+      nota: "Escolhido em vez de NIY=F (cotado em iene) para manter todos os instrumentos em USD — decisão confirmada com o usuário. Retorno embute variação USD/JPY, não é retorno 'puro' do índice em moeda local."
+
+  bonds_soberanos:
+    - ticker: "ZN=F"
+      nome: "US 10-Year Treasury Note"
+      pais: "EUA"
+      moeda_cotacao: "USD"
+    - ticker: "ZB=F"
+      nome: "US 30-Year Treasury Bond"
+      pais: "EUA"
+      moeda_cotacao: "USD"
+
+  cambio:
+    - ticker: "6E=F"
+      nome: "EUR/USD"
+      moeda_cotacao: "USD"
+    - ticker: "6J=F"
+      nome: "JPY/USD"
+      moeda_cotacao: "USD"
+    - ticker: "6B=F"
+      nome: "GBP/USD"
+      moeda_cotacao: "USD"
+    - ticker: "6A=F"
+      nome: "AUD/USD"
+      moeda_cotacao: "USD"
+    - ticker: "6C=F"
+      nome: "CAD/USD"
+      moeda_cotacao: "USD"
+
+  commodities:
+    - ticker: "GC=F"
+      nome: "Ouro"
+      moeda_cotacao: "USD"
+    - ticker: "SI=F"
+      nome: "Prata"
+      moeda_cotacao: "USD"
+    - ticker: "CL=F"
+      nome: "Petróleo WTI"
+      moeda_cotacao: "USD"
+    - ticker: "HG=F"
+      nome: "Cobre"
+      moeda_cotacao: "USD"
+
+# Cross-check parcial (não é fonte de nenhum resultado final): para os instrumentos abaixo,
+# o TurtleTrader.com/hpd tem contrato individual disponível até 2002, o que permite comparar
+# a série contínua do yfinance contra uma construção independente no período de sobreposição
+# (2000-2002). Ver notebooks/fase1_fundacao.ipynb, seção de validação cruzada de fonte.
+cross_check_turtletrader:
+  - ticker_yfinance: "GC=F"
+    url_contrato_individual: "https://www.turtletrader.com/cddata/gc.zip"
+  - ticker_yfinance: "CL=F"
+    url_contrato_individual: "https://www.turtletrader.com/cddata/cl.zip"
+  - ticker_yfinance: "6B=F"
+    url_contrato_individual: "https://www.turtletrader.com/cddata/bp.zip"

@@ -1,0 +1,43 @@
+# Decisões confirmadas com o usuário sobre candidatos a outlier sinalizados em
+# notebooks/fase1_fundacao.ipynb (checkpoint da Seção 4 das Instruções de Projeto).
+# Nenhuma remoção/ajuste é aplicada silenciosamente — cada entrada documenta o motivo e a
+# alternativa de não ajustar.
+
+remocoes_preco:
+  - ticker: "6J=F"
+    data: "2001-12-17"
+    preco_original: 0.000783
+    motivo: >
+      Vizinhos imediatos (2001-12-14: 0.007857, 2001-12-18: 0.007860) mostram que o valor
+      correto giraria em torno de 0.00786 — o preço registrado está exatamente um fator de
+      10 abaixo disso (0.000783), um clássico erro de casa decimal. Produzia dois retornos
+      artificiais: -90% em 12/17 e +904% em 12/18. Nenhuma fonte de notícia confirma um
+      evento de mercado nessa data para JPY/USD.
+      Alternativa não escolhida: manter o valor e aceitar os dois retornos distorcidos —
+      rejeitada porque não há nenhum evento real documentado que explique um movimento de
+      10x em um dia para depois reverter no dia seguinte.
+    acao: "tratar o preço como faltante (remover a observação, não interpolar um valor)"
+
+correcoes_formula_retorno:
+  - ticker: "CL=F"
+    periodo_afetado: "2020-04-20 a 2020-04-21"
+    motivo: >
+      Em 2020-04-20 o WTI fechou negativo pela primeira vez na história (evento real,
+      confirmado por múltiplas fontes de notícia — mantido na série). O retorno percentual
+      convencional r_t = (P_t - P_{t-1})/P_{t-1} fica com sinal invertido no dia seguinte
+      (2020-04-21) porque P_{t-1} é negativo: o preço subiu de -37.63 para 10.01 (uma
+      recuperação real), mas a fórmula convencional reporta um retorno de -126,6% em vez de
+      +126,6%.
+    acao: >
+      src/returns.py implementa r_t = (P_t - P_{t-1}) / abs(P_{t-1}) como regra geral (não
+      hardcoded para este instrumento/data específicos) — só muda o resultado quando
+      P_{t-1} < 0, que neste universo só acontece nesta janela do CL=F.
+
+candidatos_confirmados_como_evento_real:
+  # Verificados por pesquisa de notícia nesta sessão — mantidos sem nenhum ajuste.
+  - { ticker: "SI=F", periodo: "2026-01-26 a 2026-01-30", evento: "rali histórico (US$121,67) seguido de crash de -31,4% após indicação de Kevin Warsh ao Fed + alta de margem na CME" }
+  - { ticker: "HG=F", periodo: "2025-07-08 a 2025-07-31", evento: "tarifa de 50% sobre cobre anunciada por Trump (+13% em 07/08), depois isenção para cátodo refinado (-22% a -27% em 07/31)" }
+  - { ticker: "CL=F", periodo: "2020-04-20", evento: "preço negativo histórico do WTI (colapso de demanda/armazenamento na pandemia)" }
+  - { ticker: "*", periodo: "2008-09 a 2008-12", evento: "crise financeira global" }
+  - { ticker: "*", periodo: "2020-03", evento: "crash da COVID-19" }
+  - { ticker: "6E=F", periodo: "2015-12-03", evento: "reunião do BCE, QE aquém do esperado" }
