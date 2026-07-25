@@ -11,7 +11,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 BODY = """
 <p>Projeto de pesquisa acadêmica: replicação e extensão do modelo de <em>Time Series
 Momentum</em> (TSMOM) de Moskowitz, Ooi &amp; Pedersen (2012), em mercados desenvolvidos,
-usando só dados gratuitos. Cinco fases, cada uma com um notebook narrado e executado —
+usando só dados gratuitos. Seis fases, cada uma com um notebook narrado e executado —
 código, resultado e interpretação lado a lado, nunca só um número solto.</p>
 
 <h2>Fases</h2>
@@ -49,6 +49,15 @@ código, resultado e interpretação lado a lado, nunca só um número solto.</p
   <h2>Fase 5 — Painel de Portfólio</h2>
   <p>Tearsheet completo no padrão pyfolio/QuantStats — CAGR, Sortino, Calmar, Omega, VaR/CVaR,
   drawdowns, heatmap mensal, e painel de performance condicionada a cada regime de mercado.</p>
+</a>
+
+<a class="fase" href="notebooks/fase6_robustez_reamostragem.html">
+  <span class="status pronto">pronto</span>
+  <h2>Fase 6 — Robustez por Reamostragem</h2>
+  <p>Comprimento mínimo de backtest, teste de permutação de Monte Carlo (reexecução completa
+  da estratégia sobre séries sintéticas), bootstrap em blocos e CPCV — quatro técnicas de
+  reamostragem para extrair mais informação de incerteza da amostra disponível, sem inventar
+  dado novo.</p>
 </a>
 
 <h2>Documentação do processo</h2>

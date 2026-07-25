@@ -82,12 +82,7 @@ MathJax = { tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] } };
   #tsmom-nav a:hover { background: #374151; color: #fff; }
   #tsmom-nav a.tsmom-atual { background: #2563eb; color: #fff; font-weight: 600; }
 </style>
-<nav id="tsmom-nav"><a href="index.html">Índice</a><a href="notebooks/fase1_fundacao.html">Fase 1 — Fundação</a><a href="notebooks/fase2_replicacao.html">Fase 2 — Replicação</a><a href="notebooks/fase3_eixo_principal.html">Fase 3 — Eixo Principal</a><a href="notebooks/fase4_eixo_complementar.html">Fase 4 — Eixo Complementar</a><a href="notebooks/fase5_painel_portfolio.html">Fase 5 — Painel</a><a href="auditoria.html">Auditoria</a><a href="log_divergencias.html">Log de Divergências</a><a href="guia_final.html" class="tsmom-atual">Guia Final</a></nav>
-
-
-
-
-
+<nav id="tsmom-nav"><a href="index.html">Índice</a><a href="notebooks/fase1_fundacao.html">Fase 1 — Fundação</a><a href="notebooks/fase2_replicacao.html">Fase 2 — Replicação</a><a href="notebooks/fase3_eixo_principal.html">Fase 3 — Eixo Principal</a><a href="notebooks/fase4_eixo_complementar.html">Fase 4 — Eixo Complementar</a><a href="notebooks/fase5_painel_portfolio.html">Fase 5 — Painel</a><a href="notebooks/fase6_robustez_reamostragem.html">Fase 6 — Reamostragem</a><a href="auditoria.html">Auditoria</a><a href="log_divergencias.html">Log de Divergências</a><a href="guia_final.html" class="tsmom-atual">Guia Final</a></nav>
 
 <h1>Guia Final — Retrospectiva e Próximos Passos</h1>
 <p class="subtitle">O que pecou, o que deve melhorar, e o que olhar à frente — uma síntese crítica de todo o projeto.</p>
@@ -128,12 +123,14 @@ que 1 (tendências não ficam mais frágeis com o tempo nesta amostra).</p>
 completos de crash (contra 126-194 de tendência/neutro) — o ajuste de máxima verossimilhança
 do Weibull para esse estado é bem mais incerto, e o próprio sinal de $\gamma$ (&gt;1 ou &lt;1) saiu
 misto entre os 13 instrumentos, sem um padrão único para reportar com confiança.</p>
-<p><strong>Duas etapas do protocolo de boas práticas nunca foram executadas.</strong> O checklist de
+<p><strong>Uma etapa do protocolo de boas práticas ainda não foi executada.</strong> O checklist de
 <code>Backtesting_TrendFollowing_Melhores_Praticas.pdf</code> (Seção 12) lista 11 etapas — este projeto
-cobriu a maioria, mas pulou explicitamente a Etapa 4 (modelagem de custo de transação) e a
-Etapa 8 (teste de permutação de Monte Carlo). Nenhuma das duas foi feita por falta de escopo
-na sessão, não por decisão metodológica deliberada — é uma lacuna real, não uma divergência
-documentada.</p>
+cobre a maioria; a Etapa 8 (teste de permutação de Monte Carlo) foi implementada na
+<a href="notebooks/fase6_robustez_reamostragem.html">Fase 6</a>, junto com três técnicas de reamostragem
+adicionais (comprimento mínimo de backtest, bootstrap em blocos, CPCV) não previstas no
+checklist original mas pesquisadas para o mesmo objetivo. A Etapa 4 (modelagem de custo de
+transação) continua pendente, por falta de escopo na sessão, não por decisão metodológica
+deliberada — é uma lacuna real, não uma divergência documentada.</p>
 </div>
 
 <h2>O que deve melhorar</h2>
@@ -162,14 +159,10 @@ múltiplas escolhas simultaneamente.</p>
 <h2>O que olhar à frente</h2>
 <div class="callout futuro">
 
-<p><strong>Teste de permutação de Monte Carlo</strong> (Seção 7 do protocolo): reexecutar a estratégia inteira
-sobre séries sintéticas com a estrutura de tendência destruída por embaralhamento em blocos,
-e verificar se o desempenho observado está em um percentil extremo da distribuição nula —
-um teste de significância da lógica da estratégia que este projeto nunca implementou.</p>
-<p><strong>Comprimento mínimo de backtest</strong> (Bailey &amp; López de Prado): dado o número de variações
-testadas ao longo do projeto, qual seria o comprimento mínimo de amostra necessário para que
-o Sharpe observado não seja, provavelmente, só o resultado esperado do acaso? Isso conecta
-diretamente com a fragilidade estatística já documentada.</p>
+<p><strong>Teste de permutação de Monte Carlo, comprimento mínimo de backtest, bootstrap em blocos e
+CPCV</strong> — implementados na <a href="notebooks/fase6_robustez_reamostragem.html">Fase 6</a>, adicionada
+depois deste guia ter sido escrito pela primeira vez. Ver lá os resultados e a interpretação
+completa; esta lista deixa de listá-los como pendência.</p>
 <p><strong>Extensão de universo/histórico.</strong> Se uma fonte gratuita cobrindo Europa/Ásia com
 profundidade histórica maior aparecer no futuro (o TurtleTrader está congelado desde 2002,
 mas pode haver outras fontes), vale reconstruir o universo mais próximo do Moskowitz

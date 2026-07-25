@@ -43,12 +43,14 @@ completos de crash (contra 126-194 de tendência/neutro) — o ajuste de máxima
 do Weibull para esse estado é bem mais incerto, e o próprio sinal de $\gamma$ (>1 ou <1) saiu
 misto entre os 13 instrumentos, sem um padrão único para reportar com confiança.
 
-**Duas etapas do protocolo de boas práticas nunca foram executadas.** O checklist de
+**Uma etapa do protocolo de boas práticas ainda não foi executada.** O checklist de
 `Backtesting_TrendFollowing_Melhores_Praticas.pdf` (Seção 12) lista 11 etapas — este projeto
-cobriu a maioria, mas pulou explicitamente a Etapa 4 (modelagem de custo de transação) e a
-Etapa 8 (teste de permutação de Monte Carlo). Nenhuma das duas foi feita por falta de escopo
-na sessão, não por decisão metodológica deliberada — é uma lacuna real, não uma divergência
-documentada.
+cobre a maioria; a Etapa 8 (teste de permutação de Monte Carlo) foi implementada na
+[Fase 6](notebooks/fase6_robustez_reamostragem.html), junto com três técnicas de reamostragem
+adicionais (comprimento mínimo de backtest, bootstrap em blocos, CPCV) não previstas no
+checklist original mas pesquisadas para o mesmo objetivo. A Etapa 4 (modelagem de custo de
+transação) continua pendente, por falta de escopo na sessão, não por decisão metodológica
+deliberada — é uma lacuna real, não uma divergência documentada.
 
 </div>
 
@@ -84,15 +86,10 @@ múltiplas escolhas simultaneamente.
 
 <div class="callout futuro">
 
-**Teste de permutação de Monte Carlo** (Seção 7 do protocolo): reexecutar a estratégia inteira
-sobre séries sintéticas com a estrutura de tendência destruída por embaralhamento em blocos,
-e verificar se o desempenho observado está em um percentil extremo da distribuição nula —
-um teste de significância da lógica da estratégia que este projeto nunca implementou.
-
-**Comprimento mínimo de backtest** (Bailey & López de Prado): dado o número de variações
-testadas ao longo do projeto, qual seria o comprimento mínimo de amostra necessário para que
-o Sharpe observado não seja, provavelmente, só o resultado esperado do acaso? Isso conecta
-diretamente com a fragilidade estatística já documentada.
+**Teste de permutação de Monte Carlo, comprimento mínimo de backtest, bootstrap em blocos e
+CPCV** — implementados na [Fase 6](notebooks/fase6_robustez_reamostragem.html), adicionada
+depois deste guia ter sido escrito pela primeira vez. Ver lá os resultados e a interpretação
+completa; esta lista deixa de listá-los como pendência.
 
 **Extensão de universo/histórico.** Se uma fonte gratuita cobrindo Europa/Ásia com
 profundidade histórica maior aparecer no futuro (o TurtleTrader está congelado desde 2002,

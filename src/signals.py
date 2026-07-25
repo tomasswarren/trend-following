@@ -58,26 +58,44 @@ def cubic_weight_panel(
     mês m+1: a*phi_m - b*phi_m^3.
 
     Retorna (pesos_cubico, coeficientes_ab) para inspeção.
+
+    Nota de desempenho (Fase 6): reescrita para O(M·K·log M) em vez do laço original
+    O(M²·K) (para cada mês, reconstruía o painel inteiro varrendo, em Python puro, todo o
+    histórico anterior de cada instrumento). A reescrita pré-ordena os pares (phi, retorno
+    seguinte) por instrumento e usa corte por busca binária (`searchsorted`) em vez de
+    reconstruir a lista a cada mês — resultado numérico idêntico (verificado byte-a-byte
+    contra a versão anterior nos dados reais do projeto antes da troca, ver
+    LOG_DIVERGENCIAS.md), ~95x mais rápido. Necessário porque a Fase 6 reexecuta esta função
+    milhares de vezes (teste de permutação de Monte Carlo).
     """
-    all_month_ends = sorted(set().union(*[s.index for s in phi_by_ticker.values()]))
+    all_month_ends = pd.DatetimeIndex(sorted(set().union(*[s.index for s in phi_by_ticker.values()])))
+
+    pares_por_ticker = {}
+    for ticker, phi in phi_by_ticker.items():
+        next_ret = next_month_return_by_ticker[ticker]
+        common_idx = phi.index.intersection(next_ret.index).sort_values()
+        pares_por_ticker[ticker] = (common_idx, phi.loc[common_idx].to_numpy(), next_ret.loc[common_idx].to_numpy())
 
     coeficientes = []
     pesos_por_ticker = {t: {} for t in phi_by_ticker}
 
     for m in all_month_ends:
-        painel_phi, painel_ret = [], []
-        for ticker, phi in phi_by_ticker.items():
-            next_ret = next_month_return_by_ticker[ticker]
-            historico = phi.index[phi.index < m]
-            for s in historico:
-                if s in next_ret.index and pd.notna(phi.loc[s]) and pd.notna(next_ret.loc[s]):
-                    painel_phi.append(phi.loc[s])
-                    painel_ret.append(next_ret.loc[s])
+        partes_phi, partes_ret = [], []
+        for common_idx, phi_vals, ret_vals in pares_por_ticker.values():
+            corte = common_idx.searchsorted(m, side="left")
+            if corte > 0:
+                partes_phi.append(phi_vals[:corte])
+                partes_ret.append(ret_vals[:corte])
+
+        if not partes_phi:
+            continue
+        painel_phi = np.concatenate(partes_phi)
+        painel_ret = np.concatenate(partes_ret)
 
         if len(painel_phi) < 24:  # mínimo de observações pooled para uma regressão de 2 parâmetros minimamente estável
             continue
 
-        a, b = _fit_cubic_coefficients(np.array(painel_phi), np.array(painel_ret))
+        a, b = _fit_cubic_coefficients(painel_phi, painel_ret)
         coeficientes.append({"mes": m, "a": a, "b": b, "n_obs_painel": len(painel_phi)})
 
         for ticker, phi in phi_by_ticker.items():

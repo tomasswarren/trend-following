@@ -60,3 +60,24 @@ fase4_eixo_complementar:
   condicionalidade:
     forma_f: "linear: f = P(tendencia_t) * (1 - CrashRisk_t)"  # agenda Seção 5.3 — "forma mais simples"
     interpretacao_p_tendencia: "se o estado atual é 'tendencia' com duração d, P(tendencia_t) = 1 - h_tendencia(d) (probabilidade de a tendência atual persistir); caso contrário, 0"  # ver LOG_DIVERGENCIAS.md
+
+fase6_robustez_reamostragem:
+  # Não vem da agenda (que termina na Fase 4) — pesquisado especificamente para esta fase em
+  # Backtesting_TrendFollowing_Melhores_Praticas.pdf, Seções 4.3, 5.3 e 7, ver LOG_DIVERGENCIAS.md
+  r1_comprimento_minimo_backtest:
+    nota: "cálculo fechado (Bailey & López de Prado 2014), sem parâmetro livre além do N de trials já contado no projeto"
+  r2_monte_carlo_permutacao:
+    n_iteracoes: 1000                      # checkpoint confirmado 2026-07-25 — padrão de mercado para resolução de p-valor de 0,1%; piloto rodado antes de comprometer a execução completa (ver LOG_DIVERGENCIAS.md)
+    comprimento_bloco_dias: 42              # checkpoint confirmado 2026-07-25 — ~2 meses de pregão; testado em sensibilidade na faixa 20-60 dias que a Seção 7.3 do protocolo recomenda, não um valor único arbitrário
+    faixa_sensibilidade_bloco_dias: [20, 30, 42, 60]
+    metodo: "reexecução completa da estratégia sobre preços sintéticos reconstruídos de retornos embaralhados em blocos (protocolo Seção 7.2, distinção de Masters — não é reamostragem de trades já realizados)"
+  r3_bootstrap_blocos:
+    n_iteracoes: 1000                      # mesmo padrão de R2
+    comprimento_bloco_dias: 42              # mesmo padrão de R2
+    faixa_sensibilidade_bloco_dias: [20, 30, 42, 60]
+  r4_cpcv:
+    n_grupos: 16                            # checkpoint confirmado 2026-07-25 — mesmo S=16 já usado no CSCV da Fase 3, por consistência
+    k_teste: 2                              # checkpoint confirmado 2026-07-25 — pequeno relativo a n_grupos, gera muitas janelas de teste possíveis (C(16,2)=120), diferente do CSCV (que usa S/2 para comparar treino/teste balanceados)
+    purge_dias: 21                          # checkpoint confirmado 2026-07-25 — ~1 mês, ligado à cadência de rebalanceamento mensal (não ao horizonte de formação de 12m inteiro, que removeria dado demais de cada bloco)
+    embargo_dias: 21                        # mesma lógica de purge_dias
+    nota_adaptacao: "formulação original (López de Prado 2018) reotimiza parâmetros por fold; aqui não há reotimização — um único modelo já fixo é medido em cada combinação de blocos de teste, para obter uma distribuição de Sharpe OOS em vez de um único caminho (ver LOG_DIVERGENCIAS.md)"

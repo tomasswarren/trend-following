@@ -359,6 +359,20 @@ tempo (o oposto do que $\gamma>1$ implicaria), descontar posição por duração
 retorno sem reduzir risco de cauda proporcionalmente, porque a premissa por trás do desconto
 (tendências mais longas são mais arriscadas) não se confirma nos dados.""")
 
+md(r"""**Nota de auditoria (adicionada após a Fase 6)**: bootstrap em blocos sobre a diferença
+condicionado-vs-base confirma, agora com intervalo de confiança, que nem a diferença de retorno
+médio nem a diferença de CVaR são estatisticamente distinguíveis de zero — reforçando "H4 não
+confirmada" com uma medida de incerteza que faltava aqui. Mas a validação cruzada purgada
+combinatória (CPCV) aplicada à mesma comparação revelou uma nuance que a comparação pontual
+acima não capturava: a *mediana* do Sharpe fora da amostra, olhando para muitas janelas de
+teste possíveis, é mais alta para o condicionado (0,347) do que para o base (0,265), com o
+condicionado à frente em 62,5% das combinações testadas. Isso não contradiz a conclusão acima
+— CVaR/drawdown (risco de cauda) e Sharpe (retorno ajustado ao risco) são perguntas diferentes,
+e só a primeira foi testada nesta fase — mas mostra que a condicionalidade pode ter um efeito
+modesto e não conclusivo sobre o perfil de retorno fora da amostra, mesmo sem reduzir
+claramente a cauda. Ver [Fase 6, seção R4](fase6_robustez_reamostragem.html) para a análise
+completa.""")
+
 md(r"""## Síntese da Fase 4
 
 - HAR-RV ajustado por instrumento com o proxy de Parkinson — padrão de persistência

@@ -8,6 +8,33 @@ original. Ver também `references/BIBLIOGRAFIA.md` para o status de obtenção d
 
 ---
 
+## 2026-07-25 — Otimização de desempenho em `cubic_weight_panel` (sem mudança de resultado)
+
+**Contexto**: a Fase 6 (robustez por reamostragem) precisa reexecutar a estratégia inteira
+milhares de vezes (teste de permutação de Monte Carlo). Um piloto de 5 iterações da versão H1
+(3 formas de sinal) levou 264s (52,8s/iteração) — extrapolando para 1.000 iterações, ~14,7
+horas, inviável.
+
+**Diagnóstico**: `src/signals.py::cubic_weight_panel` reconstruía, para cada um dos ~300 fins
+de mês, o painel pooled inteiro varrendo em Python puro todo o histórico anterior de cada um
+dos 13 instrumentos — complexidade O(M²·K), a única das três formas de sinal com esse padrão
+(binário e tanh não têm regressão nenhuma).
+
+**Decisão** (confirmada com o usuário antes de tocar código já usado pela Fase 3 — ver
+histórico de checkpoint): reescrever a função para O(M·K·log M), pré-ordenando os pares
+(phi, retorno seguinte) por instrumento e usando corte por busca binária (`Index.searchsorted`)
+em vez de reconstruir a lista a cada mês. A lógica estatística (quais pares entram em cada
+regressão mensal, e a própria regressão OLS) não muda — só a forma de montar o painel.
+
+**Verificação antes de aceitar**: comparação byte-a-byte entre a versão antiga e a nova sobre
+os dados reais do universo — `pesos_cubico` e `coeficientes_ab` idênticos (diferença máxima
+exatamente 0,0, não só `np.allclose`); Sharpe diário do sinal cúbico recalculado bate com o
+valor publicado na Fase 3 (0,149578 anualizado). Nenhum número já publicado muda. Ganho medido:
+~95x mais rápido na função isolada; o piloto completo de H1 (3 formas) caiu de 52,8s para
+1,19s por iteração — 1.000 iterações passam de ~14,7h para ~20min.
+
+---
+
 ## 2026-07-24 — Fonte de dados: yfinance como fonte única (não apenas cross-check)
 
 **O que a agenda/protocolo previam**: `agenda_pesquisa.pdf` (Seção 2.2) e

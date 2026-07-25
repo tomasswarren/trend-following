@@ -36,6 +36,25 @@ def expected_max_sharpe(variancia_trials: float, n_trials: int) -> float:
     return np.sqrt(variancia_trials) * ((1 - EULER_MASCHERONI) * z1 + EULER_MASCHERONI * z2)
 
 
+def minimum_backtest_length(n_trials: int, sr_alvo: float) -> float:
+    """Comprimento mínimo de backtest (Fase 6, R1) — `Backtesting_TrendFollowing_Melhores_Praticas.pdf`,
+    Seção 4.3, resumindo Bailey & López de Prado (2014): dado o número de tentativas
+    independentes testadas e um Sharpe-alvo observado, qual o comprimento mínimo de amostra
+    para que esse Sharpe não seja, provavelmente, só o resultado esperado do acaso?
+
+    Reaproveita o mesmo termo de teoria de valores extremos já usado em `expected_max_sharpe`
+    (Equação 1), mas resolvido para T em vez de para o Sharpe esperado, assumindo
+    Var[SR_n] ~= 1/(T-1) sob a hipótese nula de que as N tentativas não têm poder preditivo
+    genuíno (variância amostral padrão de um estimador de Sharpe i.i.d.):
+
+        T_min = 1 + ( [(1-gamma)*Z^-1(1-1/N) + gamma*Z^-1(1-1/(Ne))] / SR* )^2
+    """
+    z1 = stats.norm.ppf(1 - 1 / n_trials)
+    z2 = stats.norm.ppf(1 - 1 / (n_trials * np.e))
+    termo = (1 - EULER_MASCHERONI) * z1 + EULER_MASCHERONI * z2
+    return 1 + (termo / sr_alvo) ** 2
+
+
 def deflated_sharpe_ratio(
     retorno_selecionado: pd.Series, sharpes_todos_trials: dict[str, float]
 ) -> dict:

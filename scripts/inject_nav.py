@@ -16,6 +16,7 @@ PAGINAS = [
     ("Fase 3 — Eixo Principal", "notebooks/fase3_eixo_principal.html"),
     ("Fase 4 — Eixo Complementar", "notebooks/fase4_eixo_complementar.html"),
     ("Fase 5 — Painel", "notebooks/fase5_painel_portfolio.html"),
+    ("Fase 6 — Reamostragem", "notebooks/fase6_robustez_reamostragem.html"),
     ("Auditoria", "auditoria.html"),
     ("Log de Divergências", "log_divergencias.html"),
     ("Guia Final", "guia_final.html"),

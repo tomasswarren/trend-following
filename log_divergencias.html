@@ -82,12 +82,7 @@ MathJax = { tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] } };
   #tsmom-nav a:hover { background: #374151; color: #fff; }
   #tsmom-nav a.tsmom-atual { background: #2563eb; color: #fff; font-weight: 600; }
 </style>
-<nav id="tsmom-nav"><a href="index.html">Índice</a><a href="notebooks/fase1_fundacao.html">Fase 1 — Fundação</a><a href="notebooks/fase2_replicacao.html">Fase 2 — Replicação</a><a href="notebooks/fase3_eixo_principal.html">Fase 3 — Eixo Principal</a><a href="notebooks/fase4_eixo_complementar.html">Fase 4 — Eixo Complementar</a><a href="notebooks/fase5_painel_portfolio.html">Fase 5 — Painel</a><a href="auditoria.html">Auditoria</a><a href="log_divergencias.html" class="tsmom-atual">Log de Divergências</a><a href="guia_final.html">Guia Final</a></nav>
-
-
-
-
-
+<nav id="tsmom-nav"><a href="index.html">Índice</a><a href="notebooks/fase1_fundacao.html">Fase 1 — Fundação</a><a href="notebooks/fase2_replicacao.html">Fase 2 — Replicação</a><a href="notebooks/fase3_eixo_principal.html">Fase 3 — Eixo Principal</a><a href="notebooks/fase4_eixo_complementar.html">Fase 4 — Eixo Complementar</a><a href="notebooks/fase5_painel_portfolio.html">Fase 5 — Painel</a><a href="notebooks/fase6_robustez_reamostragem.html">Fase 6 — Reamostragem</a><a href="auditoria.html">Auditoria</a><a href="log_divergencias.html" class="tsmom-atual">Log de Divergências</a><a href="guia_final.html">Guia Final</a></nav>
 
 <h1>Log de Divergências e Decisões</h1>
 <p class="subtitle">Todo desvio do protocolo original, toda decisão de design não especificada pela agenda, e o raciocínio completo por trás de cada uma.</p>
@@ -97,6 +92,27 @@ MathJax = { tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] } };
 por limitação das fontes gratuitas usadas neste projeto. Cada entrada diz o que o ideal seria,
 o que foi possível, e por quê — nada aqui é escondido ou normalizado como equivalente ao
 original. Ver também <code>references/BIBLIOGRAFIA.md</code> para o status de obtenção de cada paper.</p>
+<hr />
+<h2>2026-07-25 — Otimização de desempenho em <code>cubic_weight_panel</code> (sem mudança de resultado)</h2>
+<p><strong>Contexto</strong>: a Fase 6 (robustez por reamostragem) precisa reexecutar a estratégia inteira
+milhares de vezes (teste de permutação de Monte Carlo). Um piloto de 5 iterações da versão H1
+(3 formas de sinal) levou 264s (52,8s/iteração) — extrapolando para 1.000 iterações, ~14,7
+horas, inviável.</p>
+<p><strong>Diagnóstico</strong>: <code>src/signals.py::cubic_weight_panel</code> reconstruía, para cada um dos ~300 fins
+de mês, o painel pooled inteiro varrendo em Python puro todo o histórico anterior de cada um
+dos 13 instrumentos — complexidade O(M²·K), a única das três formas de sinal com esse padrão
+(binário e tanh não têm regressão nenhuma).</p>
+<p><strong>Decisão</strong> (confirmada com o usuário antes de tocar código já usado pela Fase 3 — ver
+histórico de checkpoint): reescrever a função para O(M·K·log M), pré-ordenando os pares
+(phi, retorno seguinte) por instrumento e usando corte por busca binária (<code>Index.searchsorted</code>)
+em vez de reconstruir a lista a cada mês. A lógica estatística (quais pares entram em cada
+regressão mensal, e a própria regressão OLS) não muda — só a forma de montar o painel.</p>
+<p><strong>Verificação antes de aceitar</strong>: comparação byte-a-byte entre a versão antiga e a nova sobre
+os dados reais do universo — <code>pesos_cubico</code> e <code>coeficientes_ab</code> idênticos (diferença máxima
+exatamente 0,0, não só <code>np.allclose</code>); Sharpe diário do sinal cúbico recalculado bate com o
+valor publicado na Fase 3 (0,149578 anualizado). Nenhum número já publicado muda. Ganho medido:
+~95x mais rápido na função isolada; o piloto completo de H1 (3 formas) caiu de 52,8s para
+1,19s por iteração — 1.000 iterações passam de ~14,7h para ~20min.</p>
 <hr />
 <h2>2026-07-24 — Fonte de dados: yfinance como fonte única (não apenas cross-check)</h2>
 <p><strong>O que a agenda/protocolo previam</strong>: <code>agenda_pesquisa.pdf</code> (Seção 2.2) e
